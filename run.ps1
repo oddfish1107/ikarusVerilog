@@ -4,16 +4,20 @@
 .EXAMPLE
     .\run.ps1 hello
     .\run.ps1 counter -Wave
-    .\run.ps1 alu
+    .\run.ps1 gay_goy -Wave
+    .\run.ps1 alu -Wave -Viewer gtkwave
     .\run.ps1 all
 #>
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet("hello", "counter", "alu", "all")]
+    [ValidateSet("hello", "counter", "alu", "gay_goy", "all")]
     [string]$Target = "all",
 
-    [switch]$Wave
+    [switch]$Wave,
+
+    [ValidateSet("auto", "surfer", "gtkwave")]
+    [string]$Viewer = "auto"
 )
 
 Set-StrictMode -Version Latest
@@ -49,14 +53,20 @@ $fallbackDirs = @(
     "C:\iverilog\gtkwave\bin"
 )
 
+$surferFallbackDirs = @(
+    (Join-Path $env:LOCALAPPDATA "Programs\surfer"),
+    (Join-Path $env:LOCALAPPDATA "Programs\surfer\bin")
+)
+
 $iverilog = Find-Tool -Name "iverilog" -FallbackDirs $fallbackDirs
 $vvp      = Find-Tool -Name "vvp"      -FallbackDirs $fallbackDirs
+$surfer   = Find-Tool -Name "surfer"   -FallbackDirs $surferFallbackDirs
 $gtkwave  = Find-Tool -Name "gtkwave"  -FallbackDirs $fallbackDirs
 
 if (-not $iverilog -or -not $vvp) {
     Write-Host "[ERROR] Could not find iverilog and/or vvp." -ForegroundColor Red
     Write-Host "Checked PATH and fallback directories: $($fallbackDirs -join ', ')" -ForegroundColor Yellow
-    Write-Host "Please install Icarus Verilog (e.g. to C:\iverilog) and try again." -ForegroundColor Yellow
+    Write-Host "Please run install.bat or install Icarus Verilog (e.g. to C:\iverilog) and try again." -ForegroundColor Yellow
     exit 1
 }
 
@@ -69,10 +79,12 @@ foreach ($toolPath in @($iverilog, $vvp)) {
         }
     }
 }
-if ($gtkwave) {
-    $gtkwaveDir = Split-Path -Parent $gtkwave
-    if ($env:PATH -notlike "*$gtkwaveDir*") {
-        $env:PATH = "$env:PATH;$gtkwaveDir"
+foreach ($viewerPath in @($surfer, $gtkwave)) {
+    if ($viewerPath) {
+        $viewerDir = Split-Path -Parent $viewerPath
+        if ($env:PATH -notlike "*$viewerDir*") {
+            $env:PATH = "$env:PATH;$viewerDir"
+        }
     }
 }
 
@@ -91,6 +103,11 @@ $targets = @{
         Sources = @("src/alu.v", "tb/alu_tb.v")
         Vvp     = "build/alu.vvp"
         Vcd     = "build/alu.vcd"
+    }
+    "gay_goy" = @{
+        Sources = @("src/gay_goy.v", "tb/gay_goy_tb.v")
+        Vvp     = "build/gay_goy.vvp"
+        Vcd     = "build/gay_goy.vcd"
     }
 }
 
@@ -128,11 +145,44 @@ function Invoke-SimTarget {
             Write-Host "[INFO]  Target '$Name' does not generate a VCD waveform." -ForegroundColor Yellow
         } elseif (-not (Test-Path -LiteralPath $cfg.Vcd)) {
             Write-Host "[WARN]  Expected waveform file '$($cfg.Vcd)' was not found." -ForegroundColor Yellow
-        } elseif (-not $gtkwave) {
-            Write-Host "[WARN]  gtkwave not found in PATH or C:\iverilog\gtkwave\bin. Open '$($cfg.Vcd)' in VS Code (VaporView/WaveTrace) instead." -ForegroundColor Yellow
         } else {
-            Write-Host "[WAVE]  Launching gtkwave $($cfg.Vcd)" -ForegroundColor Magenta
-            Start-Process -FilePath $gtkwave -ArgumentList $cfg.Vcd
+            $selectedViewerName = $null
+            $selectedViewerPath = $null
+
+            switch ($Viewer) {
+                "surfer" {
+                    if ($surfer) {
+                        $selectedViewerName = "surfer"
+                        $selectedViewerPath = $surfer
+                    } else {
+                        Write-Host "[WARN]  surfer not found in PATH or $($surferFallbackDirs -join ', '). Run install.bat or open '$($cfg.Vcd)' in VS Code (Surfer/VaporView/WaveTrace)." -ForegroundColor Yellow
+                    }
+                }
+                "gtkwave" {
+                    if ($gtkwave) {
+                        $selectedViewerName = "gtkwave"
+                        $selectedViewerPath = $gtkwave
+                    } else {
+                        Write-Host "[WARN]  gtkwave not found in PATH or fallback directories. Open '$($cfg.Vcd)' in VS Code (Surfer/VaporView/WaveTrace) instead." -ForegroundColor Yellow
+                    }
+                }
+                default {
+                    if ($surfer) {
+                        $selectedViewerName = "surfer"
+                        $selectedViewerPath = $surfer
+                    } elseif ($gtkwave) {
+                        $selectedViewerName = "gtkwave"
+                        $selectedViewerPath = $gtkwave
+                    } else {
+                        Write-Host "[WARN]  Neither surfer nor gtkwave was found. Run install.bat or open '$($cfg.Vcd)' in VS Code (Surfer/VaporView/WaveTrace)." -ForegroundColor Yellow
+                    }
+                }
+            }
+
+            if ($selectedViewerPath) {
+                Write-Host "[WAVE]  Launching $selectedViewerName $($cfg.Vcd)" -ForegroundColor Magenta
+                Start-Process -FilePath $selectedViewerPath -ArgumentList $cfg.Vcd
+            }
         }
     }
 }
@@ -144,7 +194,7 @@ try {
     }
 
     if ($Target -eq "all") {
-        foreach ($name in @("hello", "counter", "alu")) {
+        foreach ($name in @("hello", "counter", "alu", "gay_goy")) {
             Invoke-SimTarget -Name $name
         }
     } else {

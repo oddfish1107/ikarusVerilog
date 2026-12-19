@@ -74,7 +74,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Verilog: Run Counter + GTKWave (Windows)",
+            "label": "Verilog: Run Counter + Surfer (Windows)",
             "type": "shell",
             "command": "powershell",
             "args": [
@@ -117,7 +117,7 @@
             "problemMatcher": []
         },
         {
-            "label": "Verilog: Run ALU + GTKWave (Windows)",
+            "label": "Verilog: Run ALU + Surfer (Windows)",
             "type": "shell",
             "command": "powershell",
             "args": [
@@ -126,6 +126,49 @@
                 "-File",
                 "${workspaceFolder}/run.ps1",
                 "alu",
+                "-Wave"
+            ],
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Verilog: Run gay_goy",
+            "type": "shell",
+            "command": "bash",
+            "args": ["${workspaceFolder}/run.sh", "gay_goy"],
+            "windows": {
+                "command": "powershell",
+                "args": [
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-File",
+                    "${workspaceFolder}/run.ps1",
+                    "gay_goy"
+                ]
+            },
+            "group": "test",
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Verilog: Run gay_goy + Surfer (Windows)",
+            "type": "shell",
+            "command": "powershell",
+            "args": [
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "${workspaceFolder}/run.ps1",
+                "gay_goy",
                 "-Wave"
             ],
             "group": "test",

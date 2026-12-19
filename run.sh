@@ -37,8 +37,15 @@ run_target() {
             vvp build/alu.vvp
             [ -f build/alu.vcd ] && echo "[VCD]   Generated build/alu.vcd"
             ;;
+        gay_goy)
+            echo "[BUILD] iverilog -g2005 -Wall -o build/gay_goy.vvp src/gay_goy.v tb/gay_goy_tb.v"
+            iverilog -g2005 -Wall -o build/gay_goy.vvp src/gay_goy.v tb/gay_goy_tb.v
+            echo "[RUN]   vvp build/gay_goy.vvp"
+            vvp build/gay_goy.vvp
+            [ -f build/gay_goy.vcd ] && echo "[VCD]   Generated build/gay_goy.vcd"
+            ;;
         *)
-            echo "[ERROR] Unknown target '$name'. Use: hello | counter | alu | all" >&2
+            echo "[ERROR] Unknown target '$name'. Use: hello | counter | alu | gay_goy | all" >&2
             exit 1
             ;;
     esac
@@ -48,6 +55,7 @@ if [ "$TARGET" = "all" ]; then
     run_target hello
     run_target counter
     run_target alu
+    run_target gay_goy
 else
     run_target "$TARGET"
 fi

@@ -6,6 +6,7 @@
     "vscode": {
       "extensions": [
         "mshr-h.veriloghdl",
+        "surfer-project.surfer",
         "lramseyer.vaporview",
         "wavetrace.wavetrace"
       ],
