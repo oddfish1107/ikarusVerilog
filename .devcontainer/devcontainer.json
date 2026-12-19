@@ -1,0 +1,23 @@
+{
+  "name": "Icarus Verilog Codespace",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y iverilog gtkwave make && chmod +x run.sh && ./run.sh all",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "mshr-h.veriloghdl",
+        "lramseyer.vaporview",
+        "wavetrace.wavetrace"
+      ],
+      "settings": {
+        "verilog.linting.linter": "iverilog",
+        "verilog.linting.iverilog.arguments": "-g2005 -Wall",
+        "files.associations": {
+          "*.v": "verilog",
+          "*.vh": "verilog",
+          "*.sv": "systemverilog"
+        }
+      }
+    }
+  }
+}
